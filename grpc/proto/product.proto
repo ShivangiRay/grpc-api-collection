@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package product;
+
+// INTERVIEW KNOWLEDGE: Why package and go_package?
+// 1. `package product;` defines the namespace inside protobuf to avoid name collisions across proto files.
+// 2. `option go_package = "...";` defines the import path and package name for the generated Go files.
+//    Here we map it to `github.com/ShivangiRay/grpc-api-collection/grpc/proto;proto`.
+//    The portion before the semicolon is the Go package import path, and `proto` is the package name.
+option go_package = "github.com/ShivangiRay/grpc-api-collection/grpc/proto;proto";
+
+// INTERVIEW KNOWLEDGE: Why gRPC over REST?
+// 1. Performance: gRPC uses HTTP/2 for transport (enabling header compression, multiplexing multiple requests over
+//    a single TCP connection, and bidirectional streaming). Protocol Buffers are a binary format, which is much
+//    smaller and faster to serialize/deserialize than JSON/XML.
+// 2. Strong Typing & Contracts: The .proto file is a single source of truth (schema contract). Clients and servers
+//    generate code directly from this file, eliminating API drift.
+// 3. Streaming support out-of-the-box (client, server, and bidirectional).
+service ProductService {
+  rpc CreateProduct(CreateProductRequest) returns (Product);
+  rpc GetProduct(GetProductRequest) returns (Product);
+  rpc UpdateProduct(UpdateProductRequest) returns (Product);
+  rpc DeleteProduct(DeleteProductRequest) returns (DeleteProductResponse);
+}
+
+// INTERVIEW KNOWLEDGE: Protobuf Structs and Fields
+// 1. Unique Field Numbers (tags): Every field in a protobuf message must have a unique tag (e.g. ` = 1;`).
+//    These tags are used to identify fields in the binary message format, which is why fields should never
+//    be renumbered once the message is in production.
+// 2. Fields 1 to 15 require one byte to encode (field number + type). Fields 16 to 2047 take two bytes.
+//    Always reserve tags 1-15 for the most frequently sent fields.
+// 3. Types: `int64` is used for ID and Unix Timestamps to align with database types and prevent platform-dependent overflows.
+message Product {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  int64 created_at = 5; // Unix timestamp
+  int64 updated_at = 6; // Unix timestamp
+}
+
+message CreateProductRequest {
+  string name = 1;
+  string description = 2;
+  double price = 3;
+}
+
+message GetProductRequest {
+  int64 id = 1;
+}
+
+// INTERVIEW KNOWLEDGE: How do we support PATCH in gRPC?
+// Protobuf v3 initially removed field presence detection (everything defaulted to zero value).
+// With the re-introduction of the `optional` keyword in proto3, the compiler now generates
+// field presence indicators. In Go, this creates pointer fields (e.g. `*string`), allowing us
+// to check if a field was explicitly set or not (if it is nil, it was omitted).
+message UpdateProductRequest {
+  int64 id = 1;
+  optional string name = 2;
+  optional string description = 3;
+  optional double price = 4;
+}
+
+message DeleteProductRequest {
+  int64 id = 1;
+}
+
+message DeleteProductResponse {
+  bool success = 1;
+}

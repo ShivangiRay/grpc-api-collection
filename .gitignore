@@ -1,0 +1,27 @@
+# Binaries
+/swag
+/swag.tar.gz
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Compiled executables
+/rest/gin/gin-server
+/rest/echo/echo-server
+/grpc/server/grpc-server
+/grpc/client-gin/client-gin-gateway
+/grpc/client-echo/client-echo-gateway
+
+# Dependency directories (GOPATH/mod can handle this, but if vendors exist)
+vendor/
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
